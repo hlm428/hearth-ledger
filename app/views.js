@@ -4,7 +4,7 @@
 
 import { CATEGORIES, BILLS, MONTHS } from "./data.js";
 import { state, monthLabel, monthTotals, budgetFor, budgetStatus, categoryLabel, entriesFor, topMerchants, money, moneySigned, esc } from "./store.js";
-import { donutChart, hbarChart, groupedBarChart } from "./charts.js";
+import { donutChart, hbarChart, groupedBarChart, goalRing } from "./charts.js";
 
 function monthSwitcher() {
   const options = Object.keys(MONTHS)
@@ -23,11 +23,12 @@ function budgetRow(cat, spent) {
   const budget = budgetFor(cat.id);
   const status = budgetStatus(spent, budget);
   const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : spent > 0 ? 100 : 0;
+  const realPct = budget > 0 ? Math.round((spent / budget) * 100) : spent > 0 ? 100 : 0;
   return (
     '<div class="budget-line"><span class="dot" style="background:' + cat.color + '"></span>' +
     '<span class="budget-name">' + cat.label + "</span>" +
     '<span class="budget-track"><span class="budget-fill ' + status + '" style="width:' + pct + "%;background:" + cat.color + '"></span></span>' +
-    '<span class="budget-nums">' + money(spent) + " of " + money(budget) + "</span>" +
+    '<span class="budget-nums">' + money(spent) + " of " + money(budget) + " · " + realPct + "%</span>" +
     statusChip(status) + "</div>"
   );
 }
@@ -65,6 +66,15 @@ export function renderDashboard() {
   const bills = BILLS.map(
     (b) => '<li class="bill"><span class="bill-name">' + esc(b.name) + '<small>' + esc(b.note) + "</small></span><span class='bill-due'>Due " + b.due + '</span><span class="bill-amount">' + money(b.amount) + "</span></li>"
   ).join("");
+  const mainGoal = state.goals.find((g) => g.id === "emergency") || state.goals[0];
+  const mainGoalPct = Math.min(100, Math.round((mainGoal.saved / mainGoal.target) * 100));
+  const otherGoals = state.goals
+    .filter((g) => g.id !== mainGoal.id)
+    .map((g) => {
+      const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+      return '<li class="goal-mini"><span class="goal-name">' + esc(g.name) + '</span><span class="goal-track"><span class="goal-fill" style="width:' + pct + '%"></span></span><span class="goal-nums">' + money(g.saved) + " of " + money(g.target) + " · " + pct + "%</span></li>";
+    })
+    .join("");
   const goalCards = state.goals
     .map((g) => {
       const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
@@ -73,12 +83,17 @@ export function renderDashboard() {
     .join("");
   const budgetLines = CATEGORIES.map((c) => budgetRow(c, t.byCategory[c.id] || 0)).join("");
   return (
-    '<section class="page-head"><div><h1>Dashboard</h1><p class="lede">' + esc("The Alder Household") + " — " + monthLabel(state.month) + ". Income, spending and savings at a glance.</p></div>" + monthSwitcher() + "</section>" +
+    '<section class="page-head"><div><h1>Dashboard · ' + monthLabel(state.month) + '</h1><p class="lede">' + esc("The Alder Household") + " — " + monthLabel(state.month) + ". Income, spending and savings at a glance.</p></div>" + monthSwitcher() + "</section>" +
     '<section class="cards">' +
     '<div class="card stat"><span class="stat-label">Income</span><span class="stat-value">' + money(t.income) + '</span><span class="stat-note">' + t.count + " entries this month</span></div>" +
     '<div class="card stat"><span class="stat-label">Spending</span><span class="stat-value">' + money(t.spending) + '</span><span class="stat-note">Everything except savings</span></div>' +
     '<div class="card stat"><span class="stat-label">Saved</span><span class="stat-value">' + money(t.saved) + '</span><span class="stat-note">Moved to savings goals</span></div>' +
     '<div class="card stat highlight"><span class="stat-label">Left to spend</span><span class="stat-value">' + money(t.left) + '</span><span class="stat-note">Income minus spending and savings</span></div>' +
+    "</section>" +
+    '<section class="recon" aria-label="Reconciliation"><strong>Reconciled — every dollar accounted for:</strong> Income = Spending + Savings + Left to spend · ' + money(t.income) + " = " + money(t.spending) + " + " + money(t.saved) + " + " + money(t.left) + "</section>" +
+    '<section class="grid-two">' +
+    '<div class="card"><h2>Spending by category — ' + monthLabel(state.month) + '</h2><div class="compact-bars">' + hbarChart(parts, undefined, true) + '</div><p class="fine">Bars are scaled to Housing, the largest category. % is each category\u2019s share of ' + money(t.spending) + " spending.</p></div>" +
+    '<div class="card"><h2>Savings goal — ' + esc(mainGoal.name) + '</h2><div class="ring-wrap">' + goalRing(mainGoal.saved, mainGoal.target) + '<p class="ring-side"><span class="goal-big">' + money(mainGoal.saved) + ' <span class="goal-of">of ' + money(mainGoal.target) + "</span></span><br>" + mainGoalPct + "% there · " + money(Math.max(0, mainGoal.target - mainGoal.saved)) + " to go<br>" + esc(mainGoal.note || "") + '</p></div><ul class="goals-mini">' + otherGoals + '</ul><p class="more-link"><a href="#/goals">Open goals →</a></p></div>' +
     "</section>" +
     '<section class="grid-two">' +
     '<div class="card"><h2>Where the money went</h2>' + donutChart(parts) + '<ul class="legend">' + legend + "</ul></div>" +
@@ -134,12 +149,13 @@ export function renderBudgets() {
     const budget = budgetFor(c.id);
     const status = budgetStatus(spent, budget);
     const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : spent > 0 ? 100 : 0;
+    const realPct = budget > 0 ? Math.round((spent / budget) * 100) : spent > 0 ? 100 : 0;
     const over = spent - budget;
     return (
       '<div class="budget-edit"><span class="dot" style="background:' + c.color + '"></span>' +
       '<span class="budget-name">' + c.label + "</span>" +
       '<span class="budget-track"><span class="budget-fill ' + status + '" style="width:' + pct + "%;background:" + c.color + '"></span></span>' +
-      '<span class="budget-nums">' + money(spent) + " of " + money(budget) + "</span>" +
+      '<span class="budget-nums">' + money(spent) + " of " + money(budget) + " · " + realPct + "%</span>" +
       statusChip(status) +
       '<label class="budget-input">Budget $ <input type="number" min="0" step="10" value="' + budget + '" data-budget="' + c.id + '"></label>' +
       '<span class="budget-delta">' + (over > 0 ? money(over) + " over" : money(-over) + " left") + "</span></div>"

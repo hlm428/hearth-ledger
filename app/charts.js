@@ -30,19 +30,42 @@ export function donutChart(parts, size) {
   return '<svg class="donut" viewBox="0 0 ' + s + " " + s + '" role="img" aria-label="Spending by category">' + rings + centre + "</svg>";
 }
 
-export function hbarChart(items, maxValue) {
+export function hbarChart(items, maxValue, showShare) {
   const max = maxValue || Math.max.apply(null, items.map((i) => i.value).concat([1]));
+  const total = items.reduce((sum, i) => sum + i.value, 0);
   const rows = items
     .map((item) => {
       const pct = max > 0 ? Math.round((item.value / max) * 100) : 0;
+      const share = total > 0 ? Math.round((item.value / total) * 100) : 0;
       return (
         '<div class="hbar-row"><span class="hbar-label">' + item.label + '</span>' +
         '<span class="hbar-track"><span class="hbar-fill" style="width:' + pct + "%;background:" + item.color + '"></span></span>' +
-        '<span class="hbar-value">$' + Math.round(item.value).toLocaleString("en-US") + "</span></div>"
+        '<span class="hbar-value">$' + Math.round(item.value).toLocaleString("en-US") + (showShare ? " · " + share + "%" : "") + "</span></div>"
       );
     })
     .join("");
   return '<div class="hbar-chart">' + rows + "</div>";
+}
+
+/* Progress ring for one savings goal: the filled arc is saved / target,
+   the centre reads the percentage. Values come from the caller, computed
+   from the goals in data.js — never typed in. */
+export function goalRing(saved, target, color) {
+  const s = 190;
+  const r = 68;
+  const cx = s / 2;
+  const cy = s / 2;
+  const circ = 2 * Math.PI * r;
+  const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+  const len = (pct / 100) * circ;
+  return (
+    '<svg class="goal-ring" viewBox="0 0 ' + s + " " + s + '" role="img" aria-label="Savings goal ' + pct + ' percent funded">' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#eee7d8" stroke-width="30" />' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + (color || "#2e6f4e") + '" stroke-width="30" stroke-dasharray="' + len.toFixed(2) + " " + (circ - len).toFixed(2) + '" stroke-dashoffset="0" transform="rotate(-90 ' + cx + " " + cy + ')" />' +
+    '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" class="ring-pct">' + pct + '%</text>' +
+    '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" class="ring-note">of goal saved</text>' +
+    "</svg>"
+  );
 }
 
 export function groupedBarChart(groups, seriesA, seriesB, labelA, labelB) {

@@ -123,7 +123,32 @@ a:hover { color: var(--terra-deep); }
 }
 
 .stat-label { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-.stat-value { display: block; font-size: 1.7rem; font-weight: 800; color: var(--green); margin: 0.15rem 0; }
+.stat-value { display: block; font-size: 1.9rem; font-weight: 800; color: var(--green); margin: 0.15rem 0; }
+
+/* Reconciliation strip — the integrity line: income must equal
+   spending + savings + what is left, printed on the dashboard. */
+.recon {
+  background: var(--green);
+  color: #fff;
+  border-radius: 12px;
+  padding: 0.7rem 1.1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.98rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.recon strong { color: #ffd9a8; }
+
+/* Savings goal ring */
+.ring-wrap { display: flex; align-items: center; gap: 1rem; }
+.goal-ring { display: block; max-width: 170px; flex: none; }
+.ring-pct { font-size: 30px; font-weight: 800; fill: var(--green); }
+.ring-note { font-size: 11px; fill: var(--muted); }
+.ring-side { margin: 0; font-size: 0.93rem; color: var(--muted); }
+
+/* Compact category bars on the dashboard: 11 rows must fit one screen. */
+.compact-bars .hbar-row { gap: 0.5rem; }
+.compact-bars .hbar-track { height: 12px; }
 .stat-note { font-size: 0.82rem; color: var(--muted); }
 .card.highlight { background: var(--green); border-color: var(--green); }
 .card.highlight .stat-label, .card.highlight .stat-note { color: #cfe0d4; }
@@ -160,7 +185,7 @@ a:hover { color: var(--terra-deep); }
 }
 .budget-fill { display: block; height: 100%; border-radius: 999px; }
 .budget-fill.over { background: var(--bad); }
-.budget-nums { width: 150px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.budget-nums { width: 205px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .budget-input { white-space: nowrap; font-size: 0.85rem; color: var(--muted); }
 .budget-input input { width: 84px; }
 .budget-delta { width: 74px; flex: none; text-align: right; font-size: 0.85rem; color: var(--muted); }
@@ -248,7 +273,7 @@ input:focus, select:focus { outline: 2px solid var(--green-soft); outline-offset
 .hbar-label { width: 120px; flex: none; }
 .hbar-track { flex: 1; height: 14px; background: #eee7d8; border-radius: 999px; overflow: hidden; }
 .hbar-fill { display: block; height: 100%; border-radius: 999px; }
-.hbar-value { width: 64px; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hbar-value { width: 118px; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .grouped-bars { width: 100%; height: auto; }
 .grid-line { stroke: var(--line); stroke-width: 1; }
@@ -284,7 +309,10 @@ input:focus, select:focus { outline: 2px solid var(--green-soft); outline-offset
   .grid-two, .goal-grid { grid-template-columns: 1fr; }
   .stat-value { font-size: 1.35rem; }
   .budget-name { width: 84px; }
-  .budget-nums { width: 118px; font-size: 0.85rem; }
+  .budget-nums { width: auto; font-size: 0.85rem; }
+  .budget-line { flex-wrap: wrap; }
+  .ring-wrap { flex-direction: column; text-align: center; gap: 0.25rem; }
+  .recon { font-size: 0.88rem; text-align: left; }
   .budget-edit { flex-wrap: wrap; }
   .budget-edit .budget-track { order: 5; flex-basis: 100%; }
   .hbar-label { width: 92px; font-size: 0.85rem; }
