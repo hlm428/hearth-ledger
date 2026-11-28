@@ -55,7 +55,7 @@ a:hover { color: var(--terra-deep); }
   letter-spacing: 0.02em;
   text-decoration: none;
 }
-.brand-sub { font-size: 0.8rem; opacity: 0.85; }
+.brand-sub { font-size: 0.8rem; opacity: 0.95; font-weight: 600; }
 
 .top nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .top nav a {
@@ -91,7 +91,7 @@ a:hover { color: var(--terra-deep); }
 }
 .lede { color: var(--muted); margin: 0; max-width: 620px; }
 .month-pick { font-weight: 600; white-space: nowrap; }
-.month-pick select { margin-left: 0.4rem; }
+.month-pick select { margin-left: 0.4rem; font-weight: 700; }
 
 /* Cards and grids */
 
@@ -146,13 +146,25 @@ a:hover { color: var(--terra-deep); }
 .ring-note { font-size: 11px; fill: var(--muted); }
 .ring-side { margin: 0; font-size: 0.93rem; color: var(--muted); }
 
-/* Compact category bars on the dashboard: 11 rows must fit one screen. */
+/* Compact category bars on the dashboard: 11 rows must fit one screen.
+   Bars are 16px tall (up from 12px) with a darker track so small
+   categories stay readable in a still image. */
 .compact-bars .hbar-row { gap: 0.5rem; }
-.compact-bars .hbar-track { height: 12px; }
+.compact-bars .hbar-track { height: 16px; background: #e7dcc2; border: 1px solid #d8cbb0; }
 .stat-note { font-size: 0.82rem; color: var(--muted); }
 .card.highlight { background: var(--green); border-color: var(--green); }
 .card.highlight .stat-label, .card.highlight .stat-note { color: #cfe0d4; }
 .card.highlight .stat-value { color: #fff; }
+
+/* Savings card balance: the ring + two linear goals should fill the card
+   so the right column does not end up emptier than the left one. */
+.savings-card { display: flex; flex-direction: column; }
+.savings-card .ring-wrap { margin-bottom: 0.25rem; }
+.savings-card .goal-ring { max-width: 185px; }
+.savings-card .goals-mini { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+.savings-card .goals-mini li { padding: 0.55rem 0; }
+.savings-card .goal-mini .goal-track { height: 12px; }
+.savings-card .more-link { margin-top: 0.5rem; }
 
 /* Donut + legend */
 
@@ -187,13 +199,14 @@ a:hover { color: var(--terra-deep); }
 .budget-fill.over { background: var(--bad); }
 .budget-nums { width: 205px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .budget-input { white-space: nowrap; font-size: 0.85rem; color: var(--muted); }
-.budget-input input { width: 84px; }
+.budget-input input { width: 96px; }
 .budget-delta { width: 74px; flex: none; text-align: right; font-size: 0.85rem; color: var(--muted); }
 .totals-line { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 
 .chip {
   font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem;
   border-radius: 999px; white-space: nowrap;
+  display: inline-block; min-width: 96px; text-align: center;
 }
 .chip-over { background: #fbe9e2; color: var(--bad); }
 .chip-near { background: #fdf3dd; color: var(--warn); }
@@ -259,6 +272,16 @@ input:focus, select:focus { outline: 2px solid var(--green-soft); outline-offset
 .btn-primary:hover { background: var(--green-soft); }
 .btn-small { padding: 0.25rem 0.7rem; font-size: 0.85rem; }
 
+/* Small icon button (e.g. per-row Delete): quiet grey outline, no text,
+   so the Transactions table stops looking like an admin CRUD grid. */
+.icon-btn {
+  background: transparent; border: 1px solid #d8d0bf; color: var(--muted);
+  border-radius: 8px; padding: 0.32rem 0.45rem; cursor: pointer;
+  display: inline-flex; align-items: center; line-height: 0;
+}
+.icon-btn:hover { background: #f7efe2; color: var(--bad); border-color: #d8b8a8; }
+.icon-btn svg { display: block; }
+
 .filter-row, .add-row {
   display: flex; gap: 0.9rem; align-items: flex-end; flex-wrap: wrap;
   margin-bottom: 1rem;
@@ -302,8 +325,14 @@ input:focus, select:focus { outline: 2px solid var(--green-soft); outline-offset
 
 @media (max-width: 640px) {
   body { font-size: 15px; }
-  .top { padding: 0.8rem 1rem; }
-  .top nav a { padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+  .top { padding: 0.8rem 0.75rem; }
+  /* Nav pills never wrap: they scroll horizontally on narrow screens,
+     so "Goals" cannot drop to a second line and look broken.
+     Sizing is tight enough that all five usually fit at 390px;
+     the scroll is the fallback. */
+  .top nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { padding: 0.35rem 0.5rem; font-size: 0.8rem; flex: none; }
   #app { padding: 1rem 1rem 2rem; }
   .cards { grid-template-columns: 1fr 1fr; }
   .grid-two, .goal-grid { grid-template-columns: 1fr; }

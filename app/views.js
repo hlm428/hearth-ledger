@@ -41,7 +41,7 @@ function txnRow(row) {
     '<td class="td-merchant">' + esc(row.merchant) + "</td>" +
     '<td><span class="dot" style="background:' + (row.category === "income" ? "#2e6f4e" : (CATEGORIES.find((c) => c.id === row.category) || {}).color || "#888") + '"></span> ' + categoryLabel(row.category) + "</td>" +
     '<td class="td-amount ' + cls + '">' + moneySigned(row.amount) + "</td>" +
-    '<td><button type="button" class="btn btn-small" data-action="delete" data-id="' + row.id + '">Delete</button></td></tr>'
+    '<td><button type="button" class="icon-btn" data-action="delete" data-id="' + row.id + '" aria-label="Delete transaction" title="Delete transaction"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>'
   );
 }
 
@@ -93,7 +93,7 @@ export function renderDashboard() {
     '<section class="recon" aria-label="Reconciliation"><strong>Reconciled — every dollar accounted for:</strong> Income = Spending + Savings + Left to spend · ' + money(t.income) + " = " + money(t.spending) + " + " + money(t.saved) + " + " + money(t.left) + "</section>" +
     '<section class="grid-two">' +
     '<div class="card"><h2>Spending by category — ' + monthLabel(state.month) + '</h2><div class="compact-bars">' + hbarChart(parts, undefined, true) + '</div><p class="fine">Bars are scaled to Housing, the largest category. % is each category\u2019s share of ' + money(t.spending) + " spending.</p></div>" +
-    '<div class="card"><h2>Savings goal — ' + esc(mainGoal.name) + '</h2><div class="ring-wrap">' + goalRing(mainGoal.saved, mainGoal.target) + '<p class="ring-side"><span class="goal-big">' + money(mainGoal.saved) + ' <span class="goal-of">of ' + money(mainGoal.target) + "</span></span><br>" + mainGoalPct + "% there · " + money(Math.max(0, mainGoal.target - mainGoal.saved)) + " to go<br>" + esc(mainGoal.note || "") + '</p></div><ul class="goals-mini">' + otherGoals + '</ul><p class="more-link"><a href="#/goals">Open goals →</a></p></div>' +
+    '<div class="card savings-card"><h2>Savings goal — ' + esc(mainGoal.name) + '</h2><div class="ring-wrap">' + goalRing(mainGoal.saved, mainGoal.target) + '<p class="ring-side"><span class="goal-big">' + money(mainGoal.saved) + ' <span class="goal-of">of ' + money(mainGoal.target) + "</span></span><br>" + mainGoalPct + "% there · " + money(Math.max(0, mainGoal.target - mainGoal.saved)) + " to go<br>" + esc(mainGoal.note || "") + '</p></div><ul class="goals-mini">' + otherGoals + '</ul><p class="more-link"><a href="#/goals">Open goals →</a></p></div>' +
     "</section>" +
     '<section class="grid-two">' +
     '<div class="card"><h2>Where the money went</h2>' + donutChart(parts) + '<ul class="legend">' + legend + "</ul></div>" +
@@ -110,7 +110,14 @@ export function renderDashboard() {
 
 export function renderTransactions(filter) {
   const t = monthTotals(state.month);
-  let rows = entriesFor(state.month).slice().sort((a, b) => b.day - a.day);
+  // Money in first (newest first), then money out — so the list shows a
+  // mix instead of a pure expense list. Real rows only, no new data.
+  let rows = entriesFor(state.month).slice().sort((a, b) => {
+    const aIn = a.amount > 0 ? 0 : 1;
+    const bIn = b.amount > 0 ? 0 : 1;
+    if (aIn !== bIn) return aIn - bIn;
+    return b.day - a.day;
+  });
   if (filter.cat && filter.cat !== "all") rows = rows.filter((r) => r.category === filter.cat);
   if (filter.q) {
     const q = filter.q.toLowerCase();
@@ -130,7 +137,8 @@ export function renderTransactions(filter) {
     '<label>Category <select id="filter-cat">' + catOptions + "</select></label>" +
     '<label>Search <input id="filter-q" type="search" placeholder="Merchant name…" value="' + esc(filter.q || "") + '"></label>' +
     '<button class="btn" type="submit">Filter</button></form>' +
-    '<table class="txns"><thead><tr><th>Day</th><th>Merchant</th><th>Category</th><th class="td-amount">Amount</th><th></th></tr></thead><tbody>' + body + "</tbody></table></section>" +
+    '<table class="txns"><thead><tr><th>Day</th><th>Merchant</th><th>Category</th><th class="td-amount">Amount</th><th></th></tr></thead><tbody>' + body + "</tbody></table>" +
+    '<p class="fine">Showing ' + rows.length + " of " + t.count + " entries.</p></section>" +
     '<section class="card"><h2>Add a transaction</h2><form id="add-form" class="add-row">' +
     '<label>Day <input name="day" type="number" min="1" max="31" value="' + new Date().getDate() + '" required></label>' +
     '<label>Merchant <input name="merchant" type="text" placeholder="Who was it paid to?" required></label>' +
